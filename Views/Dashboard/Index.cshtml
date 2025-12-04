@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Панель управления";
+    var cars = ViewBag.Cars as List<IntercityCarRental.Models.Car>;
+    var bookings = ViewBag.Bookings as List<IntercityCarRental.Models.Booking>;
+}
+
+<h1 class="mt-3">Панель управления</h1>
+
+<div class="mt-3">
+    <button id="btnCars" class="btn btn-primary">Машины</button>
+    <button id="btnBookings" class="btn btn-secondary">Бронирования</button>
+</div>
+
+<hr />
+
+<div id="carsSection" class="mt-3">
+    <h3>Список машин</h3>
+    <a class="btn btn-success mb-2" href="/Cars/Create">Добавить</a>
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Бренд</th><th>Модель</th><th>Год</th><th>День, тг</th><th>Км, тг</th><th>Доступна</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var c in cars)
+        {
+            <tr>
+                <td>@c.Brand</td>
+                <td>@c.Model</td>
+                <td>@c.Year</td>
+                <td>@c.DailyRate</td>
+                <td>@c.PerKmRate</td>
+                <td>@(c.IsAvailable ? "Да" : "Нет")</td>
+                <td>
+                    <a href="/Cars/Edit/@c.Id">Изм.</a> |
+                    <a href="/Cars/Delete/@c.Id">Удалить</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div id="bookingsSection" class="mt-3" style="display:none;">
+    <h3>Бронирования</h3>
+    <a class="btn btn-success mb-2" href="/Bookings/Create">Создать бронь</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Клиент</th><th>Телефон</th><th>Машина</th><th>Маршрут</th><th>Дата</th><th>Км</th><th>Цена</th><th>Статус</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var b in bookings)
+        {
+            <tr>
+                <td>@b.CustomerName</td>
+                <td>@b.Phone</td>
+                <td>@b.Car?.Brand @b.Car?.Model</td>
+                <td>@b.PickupCity?.Name → @b.DropoffCity?.Name</td>
+                <td>@b.StartDate.ToString("yyyy-MM-dd") × @b.Days</td>
+                <td>@b.DistanceKm</td>
+                <td>@b.TotalPrice</td>
+                <td>@b.Status</td>
+                <td>
+                    @if (b.Status != "Cancelled")
+                    {
+                        <a class="btn btn-sm btn-outline-danger" href="/Bookings/Cancel/@b.Id">Отменить</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    const btnCars = document.getElementById("btnCars");
+    const btnBookings = document.getElementById("btnBookings");
+    const carsSection = document.getElementById("carsSection");
+    const bookingsSection = document.getElementById("bookingsSection");
+
+    btnCars.addEventListener("click", () => {
+        carsSection.style.display = "block";
+        bookingsSection.style.display = "none";
+        btnCars.classList.add("btn-primary");
+        btnBookings.classList.remove("btn-primary");
+        btnBookings.classList.add("btn-secondary");
+    });
+
+    btnBookings.addEventListener("click", () => {
+        bookingsSection.style.display = "block";
+        carsSection.style.display = "none";
+        btnBookings.classList.add("btn-primary");
+        btnCars.classList.remove("btn-primary");
+        btnCars.classList.add("btn-secondary");
+    });
+</script>
+}

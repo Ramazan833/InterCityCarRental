@@ -1,0 +1,26 @@
+@model IntercityCarRental.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Профиль пользователя";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="card mt-3" style="max-width:600px;">
+        <div class="card-body">
+            <p><strong>Имя:</strong> @Model.FirstName</p>
+            <p><strong>Фамилия:</strong> @Model.LastName</p>
+            <p><strong>Email:</strong> @Model.Email</p>
+
+            <div class="mt-3">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary me-2">На главную</a>
+
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

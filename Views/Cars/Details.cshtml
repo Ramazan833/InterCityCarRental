@@ -1,0 +1,137 @@
+@model IntercityCarRental.Models.Car
+
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+}
+
+<div class="container py-5">
+    <div class="row align-items-center g-5">
+        <!-- Левая часть — Фото -->
+        <div class="col-lg-6 text-center">
+            <div class="car-image-wrapper shadow-lg rounded-4 overflow-hidden">
+                <img src="~/images/cars/@Model.ImageFile"
+                     alt="@Model.Brand @Model.Model"
+                     class="img-fluid car-image" />
+            </div>
+        </div>
+
+        <!-- Правая часть — Информация -->
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-3">@Model.Brand @Model.Model</h2>
+            <p class="text-muted fs-5 mb-4">Год выпуска: <span class="fw-semibold">@Model.Year</span></p>
+
+            <table class="table table-bordered rounded-3 overflow-hidden shadow-sm">
+                <tbody>
+                    <tr>
+                        <th>Цена за день:</th>
+                        <td class="text-success fw-semibold">@Model.DailyRate.ToString("N0") ₸</td>
+                    </tr>
+                    <tr>
+                        <th>Цена за км:</th>
+                        <td class="text-primary fw-semibold">@Model.PerKmRate.ToString("N0") ₸</td>
+                    </tr>
+                    <tr>
+                        <th>Статус:</th>
+                        <td>
+                            @if (Model.IsAvailable)
+                            {
+                                <span class="text-success fw-bold">Свободна</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger fw-bold">Занята</span>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="mt-4 d-flex gap-3">
+                <a asp-action="Index" class="btn btn-secondary px-4">← Назад</a>
+                @if (Model.IsAvailable)
+                {
+                    <button class="btn btn-success px-4">Арендовать</button>
+                }
+                else
+                {
+                    <button class="btn btn-danger px-4" disabled>Недоступна</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+    /* 🌈 Фон страницы */
+    body {
+        background: linear-gradient(180deg, #f8f9fa 0%, #eef2f7 100%);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* 🖼️ Контейнер фото */
+    .car-image-wrapper {
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        background-color: #fff;
+        border-radius: 1rem;
+    }
+
+    .car-image-wrapper:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 🚗 Фото автомобиля */
+    .car-image {
+        width: 100%;
+        height: 420px;
+        object-fit: cover;
+        border-radius: 1rem;
+        transition: transform 0.5s ease, filter 0.4s ease;
+    }
+
+    .car-image:hover {
+        transform: scale(1.08);
+        filter: brightness(0.95);
+    }
+
+    /* 🧾 Таблица */
+    table th {
+        width: 40%;
+        background-color: #f8f9fa;
+        vertical-align: middle;
+    }
+
+    table td {
+        background-color: #ffffff;
+        vertical-align: middle;
+    }
+
+    /* 🔹 Кнопки */
+    .btn-success {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(90deg, #20c997, #28a745);
+        transform: translateY(-2px);
+    }
+
+    /* 📱 Адаптивность — экранировано для Razor */
+    @@media (max-width: 768px) {
+        .car-image {
+            height: 250px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+        }
+
+        .table {
+            font-size: 0.95rem;
+        }
+    }
+</style>
+}
