@@ -1,0 +1,25 @@
+@model IntercityCarRental.Models.Car
+@{
+    ViewData["Title"] = "Удалить машину";
+}
+<h1 class="mt-3 text-danger">Удалить машину</h1>
+
+<div class="alert alert-warning mt-3">
+    <h5>Вы уверены, что хотите удалить эту машину?</h5>
+    <p>Это действие необратимо.</p>
+</div>
+
+<table class="table table-bordered">
+    <tr><th>Бренд</th><td>@Model.Brand</td></tr>
+    <tr><th>Модель</th><td>@Model.Model</td></tr>
+    <tr><th>Год</th><td>@Model.Year</td></tr>
+    <tr><th>Стоимость (день)</th><td>@Model.DailyRate</td></tr>
+    <tr><th>Стоимость (км)</th><td>@Model.PerKmRate</td></tr>
+    <tr><th>Доступна</th><td>@(Model.IsAvailable ? "Да" : "Нет")</td></tr>
+</table>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+</form>

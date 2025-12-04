@@ -1,0 +1,304 @@
+@{
+    ViewData["Title"] = "Карта маршрута и подбор автомобиля";
+}
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(25px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    body {
+        background: linear-gradient(135deg, #eef1ff, #f7f9ff);
+        font-family: "Inter", sans-serif;
+    }
+
+    .title {
+        text-align: center;
+        font-size: 38px;
+        font-weight: 800;
+        margin-top: 25px;
+        color: #222;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    .route-box {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .route-input {
+        width: 260px;
+        padding: 14px 20px;
+        border-radius: 14px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    #routeBtn {
+        padding: 14px 25px;
+        background: #6c5ce7;
+        color: white;
+        border-radius: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    #map {
+        width: 90%;
+        height: 550px;
+        border-radius: 25px;
+        margin: auto;
+        box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+        background: white;
+    }
+
+    /* ----------------------------- */
+    /*        БЛОК С МАШИНАМИ        */
+    /* ----------------------------- */
+    #carSection {
+        width: 90%;
+        margin: 40px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        display: none;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .cars-grid {
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        flex-wrap: wrap;
+    }
+
+    /* -------------------------------- */
+    /*   ПРЕМИУМ-ИНТЕРАКТИВНЫЕ КАРТОЧКИ  */
+    /* -------------------------------- */
+    .car-card {
+        width: 330px;
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 22px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        transition: all 0.35s ease;
+        cursor: pointer;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .car-card:hover {
+        transform: translateY(-12px) scale(1.03);
+        box-shadow: 0 25px 55px rgba(0,0,0,0.22);
+        border: 2px solid rgba(108,92,231,0.5);
+    }
+
+    /* Фото */
+    .car-card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        border-radius: 18px;
+        margin-bottom: 10px; /* ближе к тексту */
+        transition: 0.35s;
+    }
+
+    .car-card:hover img {
+        transform: scale(1.07);
+    }
+
+    /* НАЗВАНИЕ — ПРИЛИПАЕТ К ФОТО */
+    .car-name {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        background: linear-gradient(90deg, #333, #6c5ce7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        transition: 0.3s;
+    }
+
+    /* Увеличение названия при наведении */
+    .car-card:hover .car-name {
+        transform: translateY(-3px);
+        letter-spacing: 0.5px;
+    }
+
+    /* Линия под названием */
+    .car-name-line {
+        width: 60%;
+        height: 3px;
+        background: #6c5ce7;
+        margin: 4px auto 12px;
+        border-radius: 3px;
+        opacity: 0.85;
+    }
+
+    /* Описание */
+    .car-desc {
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    /* Цена */
+    .car-price {
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    /* Кнопка */
+    .rent-btn-card {
+        padding: 13px 22px;
+        background: #6c5ce7;
+        color: white;
+        font-weight: 700;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .rent-btn-card:hover {
+        background: #4e3ed9;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.35);
+    }
+</style>
+
+
+<h1 class="title">🚘 Найдите свой маршрут и идеальный автомобиль</h1>
+<p class="subtitle">Введите два города — маршрут будет построен автоматически.</p>
+
+<div class="route-box">
+    <input id="fromInput" class="route-input" type="text" placeholder="Откуда (например: Актау)">
+    <input id="toInput" class="route-input" type="text" placeholder="Куда (например: Атырау)">
+    <button id="routeBtn">Построить маршрут</button>
+</div>
+
+<div id="map"></div>
+
+<section id="carSection">
+    <h2 style="text-align:center; margin-bottom:20px;">🚗 Рекомендованные автомобили</h2>
+    <div id="carsContainer" class="cars-grid"></div>
+</section>
+
+
+<script>
+const API_KEY = "";
+
+let map = L.map("map").setView([43.25, 76.93], 6);
+
+L.tileLayer(
+    `https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=${API_KEY}`,
+    { maxZoom: 19 }
+).addTo(map);
+
+let routeLayer = null;
+
+navigator.geolocation.watchPosition(
+    pos => {
+        L.marker([pos.coords.latitude, pos.coords.longitude]).addTo(map);
+    }
+);
+
+/* Геокодинг */
+async function geocode(query) {
+    const url = `https://api.geoapify.com/v1/geocode/search?text=${query}&format=json&apiKey=${API_KEY}`;
+    const data = await (await fetch(url)).json();
+    return data.results.length ? { lat: data.results[0].lat, lon: data.results[0].lon } : null;
+}
+
+/* Построение маршрута */
+async function buildRoute(start, end) {
+    const url =
+        `https://api.geoapify.com/v1/routing?waypoints=${start.lat},${start.lon}|${end.lat},${end.lon}&mode=drive&apiKey=${API_KEY}`;
+
+    const data = await (await fetch(url)).json();
+    if (!data.features) return;
+
+    const coords = data.features[0].geometry.coordinates[0].map(c => [c[1], c[0]]);
+    if (routeLayer) map.removeLayer(routeLayer);
+
+    routeLayer = L.polyline(coords, { color: "#6c5ce7", weight: 6 }).addTo(map);
+    map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+
+    showThreeCars();
+}
+
+/* Данные машин */
+const cars = [
+    { name: "KIA Optima", img: "/images/cars/kia.jpg", desc: "Комфортный городской седан.", price: "18 000 ₸ / день" },
+    { name: "Toyota Camry 70", img: "/images/cars/toyota.jpg", desc: "Надёжный и экономичный.", price: "20 000 ₸ / день" },
+    { name: "Lexus ES250", img: "/images/cars/lexus.jpg", desc: "Премиальный комфорт.", price: "35 000 ₸ / день" },
+    { name: "Mercedes C-Class", img: "/images/cars/mercedes.jpg", desc: "Элегантный бизнес класс.", price: "40 000 ₸ / день" },
+    { name: "BMW 5-Series", img: "/images/cars/bmw.jpg", desc: "Динамика и стиль.", price: "38 000 ₸ / день" }
+];
+
+/* Показ 3 карточек */
+function showThreeCars() {
+    const selected = [...cars].sort(() => Math.random() - 0.5).slice(0, 3);
+
+    let html = "";
+    selected.forEach(car => {
+        html += `
+            <div class="car-card">
+                <img src="${car.img}">
+                
+                <div class="car-name">${car.name}</div>
+                <div class="car-name-line"></div>
+
+                <p class="car-desc">${car.desc}</p>
+                <p class="car-price">${car.price}</p>
+
+                <div class="rent-btn-card">Забронировать</div>
+            </div>
+        `;
+    });
+
+    carsContainer.innerHTML = html;
+    carSection.style.display = "block";
+
+    /* обработчик кнопок */
+    document.querySelectorAll(".rent-btn-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+            Swal.fire({
+                title: "Успешно!",
+                text: "Автомобиль успешно забронирован!",
+                icon: "success",
+                confirmButtonText: "ОК",
+                confirmButtonColor: "#6c5ce7"
+            });
+        });
+    });
+}
+
+/* Кнопка маршрута */
+routeBtn.addEventListener("click", async () => {
+    const start = await geocode(fromInput.value.trim());
+    const end = await geocode(toInput.value.trim());
+
+    if (!start || !end) {
+        Swal.fire("Ошибка!", "Город не найден!", "error");
+        return;
+    }
+
+    buildRoute(start, end);
+});
+</script>

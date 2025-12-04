@@ -1,0 +1,171 @@
+@model IEnumerable<IntercityCarRental.Models.Car>
+
+@{
+    ViewData["Title"] = "Наш автопарк";
+}
+
+<div class="cars-page">
+    <h1 class="title">Наш автопарк 🚗</h1>
+    <p class="subtitle">Выберите автомобиль, который идеально подойдёт вашему стилю и маршруту.</p>
+
+    <div class="cars-grid">
+        @foreach (var car in Model)
+        {
+            <div class="car-card">
+                <div class="car-image">
+                    <img src="~/images/cars/@car.ImageFile" alt="@car.Brand @car.Model" />
+                </div>
+                <div class="car-info">
+                    <h3>@car.Brand @car.Model</h3>
+                    <p class="year">@car.Year года</p>
+                    <p class="price">@car.DailyRate.ToString("N0") ₸ / день</p>
+                    <a class="btn-details" asp-action="Details" asp-route-id="@car.Id">Подробнее</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* 🌄 Общий стиль страницы */
+    body {
+        background: linear-gradient(135deg, #eef7ff, #dceeff);
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    .cars-page {
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: #0d1a26;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+        color: #5c5c5c;
+        font-size: 1.1rem;
+        margin-bottom: 40px;
+    }
+
+    /* 🚘 Сетка карточек */
+    .cars-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 40px;
+        justify-items: center;
+        padding: 0 20px;
+    }
+
+    /* 💎 Карточка автомобиля */
+    .car-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.35s ease;
+        overflow: hidden;
+        width: 100%;
+        max-width: 330px;
+        cursor: pointer;
+        opacity: 0;
+        animation: fadeInUp 0.7s ease forwards;
+        position: relative;
+    }
+
+    .car-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(120deg, rgba(255, 255, 255, 0.2), transparent);
+        transition: all 0.6s;
+    }
+
+    .car-card:hover::before {
+        left: 100%;
+    }
+
+    .car-card:hover {
+        transform: translateY(-12px) scale(1.04);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 🖼 Фото автомобиля */
+    .car-image img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+        display: block;
+    }
+
+    .car-card:hover .car-image img {
+        transform: scale(1.08);
+    }
+
+    /* 📋 Информация */
+    .car-info {
+        padding: 20px;
+    }
+
+    .car-info h3 {
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: #111;
+        margin-bottom: 6px;
+    }
+
+    .year {
+        font-size: 0.95rem;
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .price {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #007b39;
+        margin-bottom: 15px;
+    }
+
+    /* 🔵 Кнопка */
+    .btn-details {
+        display: inline-block;
+        padding: 10px 26px;
+        border-radius: 30px;
+        background: linear-gradient(90deg, #007bff, #005de9);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-details:hover {
+        background: linear-gradient(90deg, #0063d1, #004ac7);
+        transform: scale(1.06);
+        box-shadow: 0 6px 18px rgba(0, 123, 255, 0.45);
+    }
+
+    /* 🌟 Анимация появления */
+    @@keyframes fadeInUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+
+
+
