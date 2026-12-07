@@ -8,8 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // DB (MySQL)
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    var cs = builder.Configuration.GetConnectionString("DefaultConnection")
-             ?? throw new InvalidOperationException("DefaultConnection not found.");
+    var cs = builder.Configuration.GetConnectionString("DefaultConnection");
+    if (string.IsNullOrWhiteSpace(cs))
+        throw new InvalidOperationException("Set ConnectionStrings__DefaultConnection before starting the application.");
     options.UseMySql(cs, ServerVersion.AutoDetect(cs));
 });
 
@@ -48,7 +49,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
 
-// миграции + дефолтный админ
+// Apply migrations and optionally bootstrap an administrator.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -62,7 +63,8 @@ using (var scope = app.Services.CreateScope())
 
     var email = "admin@site.kz";
     var admin = await userManager.FindByEmailAsync(email);
-    if (admin == null)
+    var bootstrapPassword = builder.Configuration["BootstrapAdmin:Password"];
+    if (admin == null && !string.IsNullOrWhiteSpace(bootstrapPassword))
     {
         admin = new ApplicationUser
         {
@@ -72,8 +74,13 @@ using (var scope = app.Services.CreateScope())
             LastName = "User",
             EmailConfirmed = true
         };
-        await userManager.CreateAsync(admin, "");
-        await userManager.AddToRoleAsync(admin, "Admin");
+        var created = await userManager.CreateAsync(admin, bootstrapPassword);
+        if (!created.Succeeded)
+            throw new InvalidOperationException("Could not create the configured bootstrap administrator.");
+
+        var assigned = await userManager.AddToRoleAsync(admin, "Admin");
+        if (!assigned.Succeeded)
+            throw new InvalidOperationException("Could not assign the Admin role.");
     }
 }
 
