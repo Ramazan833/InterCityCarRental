@@ -201,12 +201,10 @@
 
 
 <script>
-const API_KEY = "04591349c93e4be9a64c33cb3aa02036";
-
 let map = L.map("map").setView([43.25, 76.93], 6);
 
 L.tileLayer(
-    `https://maps.geoapify.com/v1/tile/positron/{z}/{x}/{y}.png?apiKey=${API_KEY}`,
+    '@Url.Content("~/map/tiles")/{z}/{x}/{y}.png',
     { maxZoom: 19 }
 ).addTo(map);
 
@@ -220,18 +218,24 @@ navigator.geolocation.watchPosition(
 
 /* Геокодинг */
 async function geocode(query) {
-    const url = `https://api.geoapify.com/v1/geocode/search?text=${query}&format=json&apiKey=${API_KEY}`;
-    const data = await (await fetch(url)).json();
+    const url = '@Url.Action("Geocode", "Map")' + '?' + new URLSearchParams({ text: query });
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const data = await response.json();
     return data.results.length ? { lat: data.results[0].lat, lon: data.results[0].lon } : null;
 }
 
 /* Построение маршрута */
 async function buildRoute(start, end) {
     const url =
-        `https://api.geoapify.com/v1/routing?waypoints=${start.lat},${start.lon}|${end.lat},${end.lon}&mode=drive&apiKey=${API_KEY}`;
+        '@Url.Action("Route", "Map")' + '?' + new URLSearchParams({
+            startLat: start.lat, startLon: start.lon, endLat: end.lat, endLon: end.lon
+        });
 
-    const data = await (await fetch(url)).json();
-    if (!data.features) return;
+    const response = await fetch(url);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data.features?.length) return;
 
     const coords = data.features[0].geometry.coordinates[0].map(c => [c[1], c[0]]);
     if (routeLayer) map.removeLayer(routeLayer);
